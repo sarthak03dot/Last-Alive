@@ -16,12 +16,14 @@ interface ModelSpec {
   yOffset: number;
 }
 
+const BASE = import.meta.env.BASE_URL;
+
 const CHARACTER_MODELS: Record<PlayerColorId, ModelSpec> = {
-  crimson: { url: '/models/human.glb', scale: 1.0, rotationY: 0, yOffset: 0 },
-  cobalt: { url: '/models/xbot.glb', scale: 1.0, rotationY: Math.PI, yOffset: 0 },
-  emerald: { url: '/models/michelle.glb', scale: 1.0, rotationY: Math.PI, yOffset: 0 },
-  amber: { url: '/models/robot.glb', scale: 0.44, rotationY: Math.PI, yOffset: 0 },
-  violet: { url: '/models/rpm.glb', scale: 1.0, rotationY: Math.PI, yOffset: 0 },
+  crimson: { url: `${BASE}models/human.glb`, scale: 1.0, rotationY: 0, yOffset: 0 },
+  cobalt: { url: `${BASE}models/xbot.glb`, scale: 1.0, rotationY: Math.PI, yOffset: 0 },
+  emerald: { url: `${BASE}models/michelle.glb`, scale: 1.0, rotationY: Math.PI, yOffset: 0 },
+  amber: { url: `${BASE}models/robot.glb`, scale: 0.44, rotationY: Math.PI, yOffset: 0 },
+  violet: { url: `${BASE}models/rpm.glb`, scale: 1.0, rotationY: Math.PI, yOffset: 0 },
 };
 
 interface CharacterModelProps {

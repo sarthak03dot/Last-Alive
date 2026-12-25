@@ -417,7 +417,7 @@ class SoundEngine {
     if (typeof window === 'undefined') return;
 
     if (!this.bgmAudio) {
-      const audio = new Audio('/audio/bgm.mp3');
+      const audio = new Audio(`${import.meta.env.BASE_URL}audio/bgm.mp3`);
       audio.loop = true;
       audio.preload = 'auto';
       this.bgmAudio = audio;
