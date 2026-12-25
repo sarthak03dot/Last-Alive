@@ -10,6 +10,7 @@ import {
   type PlayerColorId,
 } from '@los/shared';
 import { useGameStore } from '../stores/gameStore';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { soundEngine } from '../services/audio';
 import { CharacterModel } from '../game/characters/CharacterModel';
 
@@ -42,6 +43,12 @@ function MiniCharacterPreview({ color }: { color: PlayerColorId }) {
 }
 
 export function ProfilePage() {
+  useDocumentMeta({
+    title: 'Profile & 3D Character Customization — Last One Standing',
+    description:
+      'Customize your player name, upload a custom avatar, inspect all 5 3D characters, and track your career Battle Royale stats.',
+  });
+
   const navigate = useNavigate();
   const profile = useGameStore((s) => s.profile);
   const recentMatches = useGameStore((s) => s.recentMatches);
@@ -184,9 +191,9 @@ export function ProfilePage() {
         <section className="flex flex-col gap-5 lg:col-span-6">
           {/* Display Name & Avatar Image */}
           <div className="glass-panel rounded-3xl p-5">
-            <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <h2 className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400">
               Player Name &amp; Avatar
-            </label>
+            </h2>
             <div className="flex flex-wrap items-center gap-3">
               {customAvatarImage ? (
                 <img
@@ -254,9 +261,9 @@ export function ProfilePage() {
 
           {/* Small Clickable 3D Character Cards */}
           <div className="glass-panel rounded-3xl p-5">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
               Choose Your Character
-            </p>
+            </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {CHARACTER_COLOR_ORDER.map((cid) => {
                 const cfg = CHARACTER_COLORS[cid];
@@ -346,9 +353,9 @@ export function ProfilePage() {
           {/* Local Match History (saved in localStorage) */}
           {recentMatches.length > 0 && (
             <div className="glass-panel rounded-3xl p-5">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
                 Recent Matches (Saved Locally)
-              </p>
+              </h2>
               <div className="space-y-2">
                 {recentMatches.slice(0, 5).map((m, idx) => {
                   const me = m.rankings.find((r) => r.userId === profile.id);

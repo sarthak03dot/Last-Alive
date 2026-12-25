@@ -2,8 +2,15 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Loader2, AlertCircle } from 'lucide-react';
 import { networkService } from '../services/network';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 export function CreateRoomPage({ solo = false }: { solo?: boolean }) {
+  useDocumentMeta({
+    title: solo ? 'Play Solo — Last One Standing' : 'Create Room — Last One Standing',
+    description: solo
+      ? 'Start a Solo Battle Royale match against 3 AI bots on Small Island.'
+      : 'Create a private 4-player multiplayer Battle Royale room.',
+  });
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -34,9 +41,9 @@ export function CreateRoomPage({ solo = false }: { solo?: boolean }) {
         {loading ? (
           <>
             <Loader2 className="mx-auto h-10 w-10 animate-spin text-amber-400" />
-            <h2 className="font-display mt-4 text-2xl font-bold">
+            <h1 className="font-display mt-4 text-2xl font-bold">
               {solo ? 'Launching Solo Match' : 'Creating Private Room'}
-            </h2>
+            </h1>
             <p className="mt-2 text-sm text-slate-400">
               {solo
                 ? 'Spawning 3 AI opponents on Small Island...'
@@ -46,7 +53,7 @@ export function CreateRoomPage({ solo = false }: { solo?: boolean }) {
         ) : (
           <>
             <AlertCircle className="mx-auto h-10 w-10 text-rose-400" />
-            <h2 className="font-display mt-4 text-2xl font-bold">Connection Failed</h2>
+            <h1 className="font-display mt-4 text-2xl font-bold">Connection Failed</h1>
             <p className="mt-2 text-sm text-rose-300">{error}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <button

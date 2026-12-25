@@ -17,8 +17,13 @@ import {
 import { useGameStore } from '../stores/gameStore';
 import { networkService } from '../services/network';
 import { soundEngine } from '../services/audio';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 export function LobbyPage() {
+  useDocumentMeta({
+    title: 'Multiplayer Lobby — Last One Standing',
+    description: 'Wait for players, pick your character color, and ready up for the Battle Royale match.',
+  });
   const { roomCode: paramCode } = useParams();
   const navigate = useNavigate();
   const roomCode = useGameStore((s) => s.roomCode) || paramCode || '';

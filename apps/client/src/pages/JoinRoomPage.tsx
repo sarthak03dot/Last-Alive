@@ -4,8 +4,13 @@ import { ArrowLeft, LogIn, Loader2 } from 'lucide-react';
 import { normalizeRoomCode } from '@los/shared';
 import { networkService } from '../services/network';
 import { soundEngine } from '../services/audio';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 export function JoinRoomPage() {
+  useDocumentMeta({
+    title: 'Join Room — Last One Standing 3D Battle Royale',
+    description: 'Enter a 6-character room code to join a live 4-player Battle Royale match.',
+  });
   const navigate = useNavigate();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +47,7 @@ export function JoinRoomPage() {
           <ArrowLeft className="h-4 w-4" /> Back to Menu
         </button>
 
-        <h2 className="font-display text-3xl font-bold">Join Room</h2>
+        <h1 className="font-display text-3xl font-bold">Join Room</h1>
         <p className="mt-1 text-sm text-slate-400">
           Enter the 6-character room code shared by the host.
         </p>

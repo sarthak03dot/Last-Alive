@@ -1,0 +1,16 @@
+{
+  "name": "Last One Standing — 3D Battle Royale",
+  "short_name": "Last One Standing",
+  "description": "Free browser-based 3D Multiplayer & Solo Battle Royale game with AI bots, shrinking safe zone, weapons, and custom avatars.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

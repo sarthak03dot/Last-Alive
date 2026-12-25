@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -22,6 +22,7 @@ import {
   type PlayerColorId,
 } from '@los/shared';
 import { useGameStore } from '../stores/gameStore';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { networkService } from '../services/network';
 import { soundEngine } from '../services/audio';
 import { IslandEnvironment } from '../game/environment/IslandEnvironment';
@@ -48,6 +49,12 @@ import type * as THREE from 'three';
 type ModalType = 'settings' | 'howto' | 'profile' | null;
 
 export function MainMenu() {
+  useDocumentMeta({
+    title: 'Last One Standing — Free 3D Multiplayer & Solo Battle Royale Web Game',
+    description:
+      'Play Last One Standing, a free browser-based 3D Battle Royale game. Battle up to 4 players online or play Solo vs 3 AI bots offline on Small Island.',
+  });
+
   const navigate = useNavigate();
   const profile = useGameStore((s) => s.profile);
   const customAvatarImage = useGameStore((s) => s.customAvatarImage);
@@ -260,7 +267,7 @@ export function MainMenu() {
 
         {/* Bottom quick actions & stats */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => { soundEngine.playClick(); setModal('howto'); }}
               className="glass-panel flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800/80"
@@ -282,6 +289,11 @@ export function MainMenu() {
               <User className="h-4 w-4 text-emerald-400" />
               Profile
             </button>
+            <nav aria-label="Game Guides" className="hidden items-center gap-2 pl-1 text-xs font-semibold text-slate-300 lg:flex">
+              <Link to="/how-to-play" className="rounded-lg px-2 py-1 hover:text-amber-300">Guide</Link>
+              <Link to="/weapons" className="rounded-lg px-2 py-1 hover:text-amber-300">Weapons</Link>
+              <Link to="/characters" className="rounded-lg px-2 py-1 hover:text-amber-300">Characters</Link>
+            </nav>
           </div>
 
           <div className="glass-panel hidden items-center gap-4 rounded-xl px-4 py-2 text-xs text-slate-300 md:flex">
@@ -313,9 +325,9 @@ export function MainMenu() {
               className="glass-panel w-full max-w-md rounded-3xl p-6 shadow-2xl"
             >
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-xl font-bold capitalize">
+                <h2 className="font-display text-xl font-bold capitalize">
                   {modal === 'howto' ? 'How to Play' : modal}
-                </h3>
+                </h2>
                 <button
                   onClick={() => setModal(null)}
                   className="rounded-lg bg-slate-800 p-1.5 text-slate-300 hover:text-white"

@@ -8,6 +8,9 @@ import { JoinRoomPage } from './pages/JoinRoomPage';
 import { LobbyPage } from './pages/LobbyPage';
 import { GamePage } from './pages/GamePage';
 import { ProfilePage } from './pages/ProfilePage';
+import { HowToPlayPage } from './pages/HowToPlayPage';
+import { WeaponsPage } from './pages/WeaponsPage';
+import { CharactersPage } from './pages/CharactersPage';
 
 export default function App() {
   const [loaded, setLoaded] = useState(false);
@@ -30,6 +33,9 @@ export default function App() {
           <Route path="/lobby/:roomCode" element={<LobbyPage />} />
           <Route path="/game" element={<GamePage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/how-to-play" element={<HowToPlayPage />} />
+          <Route path="/weapons" element={<WeaponsPage />} />
+          <Route path="/characters" element={<CharactersPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
