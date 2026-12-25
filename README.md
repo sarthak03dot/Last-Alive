@@ -1,39 +1,112 @@
-# Last One Standing
+<div align="center">
 
-A complete, browser-based **3D Multiplayer Battle Royale** web game for up to **4 players** built with React, Three.js / React Three Fiber, TypeScript, Tailwind CSS, Zustand, Colyseus (WebSockets), and PostgreSQL / Prisma.
+# 🎯 Last One Standing
 
-## Architecture
+**A browser-based 3D Multiplayer & Offline Solo Battle Royale Web Game**
 
-- **`packages/shared` (`@los/shared`)**: Shared strict TypeScript types, weapon/loot/safe-zone constants, Zod validation schemas, deterministic terrain heightmap (`getTerrainHeight`), obstacle collision resolution, and raycast helpers.
-- **`apps/server` (`@los/server`)**: Authoritative 30 Hz Colyseus multiplayer server with unique 6-character room codes, lobby readiness & duplicate-color protection, reconnection tokens, server-validated movement, authoritative raycast combat with LOS occlusion, atomic loot pickup, shrinking safe zone, spectator tracking, one-shot winner/draw detection, rate limiting, and `/health` + `/api/rooms/:code` HTTP endpoints.
-- **`apps/client` (`@los/client`)**: React + Vite + Three.js (R3F) frontend featuring a live 3D Main Menu, Loading Screen, Create/Join Room flows, 4-slot Multiplayer Lobby, stylized Small Island map, articulated low-poly 3D characters, third-person collision-safe camera, procedural Web Audio SFX, gameplay HUD with minimap & kill feed, pause/settings/profile modals, desktop & mobile touch controls, spectator mode, and Victory/Defeat/Draw screens.
-- **`prisma/schema.prisma`**: PostgreSQL schema for `users`, `player_statistics`, `matches`, and `match_players`.
+[![CI/CD — Verify, Build & Deploy Frontend](https://github.com/sarthak03dot/Last-Alive/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/sarthak03dot/Last-Alive/actions/workflows/ci-cd.yml)
+[![Play Live Demo](https://img.shields.io/badge/Play%20Live-GitHub%20Pages-fbbf24?style=flat&logo=github)](https://sarthak03dot.github.io/Last-Alive/)
+[![Node.js](https://img.shields.io/badge/Node.js-20%2B-10b981?style=flat&logo=node.js)](https://nodejs.org/)
+[![Three.js](https://img.shields.io/badge/Three.js-R3F-38bdf8?style=flat&logo=threedotjs)](https://threejs.org/)
 
-## Quick Start
+<img src="./docs/preview-banner.jpg" alt="Last One Standing 3D Battle Royale Preview" width="100%" />
+
+### 🔗 Links
+- **Live Playable Demo (GitHub Pages):** https://sarthak03dot.github.io/Last-Alive/
+- **GitHub Repository:** https://github.com/sarthak03dot/Last-Alive
+- **CI/CD Pipeline:** https://github.com/sarthak03dot/Last-Alive/actions
+
+</div>
+
+---
+
+## ✨ Features
+
+- **4-Player Online Multiplayer (Colyseus):** Authoritative 30 Hz WebSocket server with unique 6-character room codes, lobby readiness, duplicate-color protection, reconnection tokens, and spectator mode.
+- **Instant Offline Solo Mode (vs 3 AI Bots):** Automatically runs a full 30 Hz Battle Royale simulation in the browser when no backend server is running—play anywhere on GitHub Pages or locally!
+- **LocalStorage Persistence & Custom Avatars:** Automatically saves your player name, custom uploaded avatar image, career stats (wins, kills, deaths, survival time, XP, level), settings, and recent match history locally.
+- **5 Rigged 3D Characters:** `Soldier`, `Vanguard`, `Striker`, `Titan Mech`, and `Nomad` (`.glb` models with `AnimationMixer` crossfading and 3D profile showcase).
+- **Tactical Combat & Shrinking Safe Zone:** Pistol, Assault Rifle, and Shotgun with line-of-sight raycasting, armour absorption, Golden Airdrop at 45s, and 4-phase shrinking energy barrier.
+- **Web Audio SFX & Music:** Master compressor, layered weapon cracks, footsteps, jump/land audio, kill streaks, and smooth looping background music.
+- **Desktop & Mobile Controls:** Full mouse-look + keyboard controls and responsive touch thumbstick + action buttons.
+
+---
+
+## 🎮 Controls
+
+| Action | Desktop | Mobile / Touch |
+| :--- | :--- | :--- |
+| **Move** | `W` `A` `S` `D` / Arrow Keys | Left Virtual Thumbstick |
+| **Aim** | Mouse Move (click to lock pointer) | Drag Right Side |
+| **Fire** | Left Click | Fire Button |
+| **Aim Down Sights** | Right Click | — |
+| **Sprint / Jump / Crouch** | `Shift` / `Space` / `C` | Jump & Crouch Buttons |
+| **Switch Weapon** | `1` (Pistol) · `2` (Rifle) · `3` (Shotgun) | HUD Weapon Slots |
+| **Reload / Loot / Pause** | `R` / `E` / `Esc` | HUD / Pause Button |
+
+---
+
+## 🏗️ Architecture
+
+| Workspace | Path | Description |
+| :--- | :--- | :--- |
+| **Shared** (`@los/shared`) | `packages/shared` | Strict TypeScript types, weapon/loot/safe-zone constants, Zod schemas, deterministic terrain heightmap (`getTerrainHeight`), obstacle collision, and raycast math. |
+| **Backend** (`@los/server`) | `apps/server` | Authoritative 30 Hz Colyseus + Express server (`/health`, `/api/rooms/:code`, `/api/stats/:userId`, `/api/matches/recent`) with in-memory fallback when PostgreSQL is not configured. |
+| **Frontend** (`@los/client`) | `apps/client` | React + Vite + Three.js (`@react-three/fiber`) + Tailwind CSS + Zustand client with offline solo engine, SEO pages (`/how-to-play`, `/weapons`, `/characters`), and `localStorage` persistence. |
+| **Database** | `prisma/schema.prisma` | PostgreSQL schema for `users`, `player_statistics`, `matches`, and `match_players`. |
+| **CI/CD** | `.github/workflows/ci-cd.yml` | Runs typecheck, unit/integration tests, full monorepo build, backend Docker build check, and auto-deploys frontend to GitHub Pages. |
+
+---
+
+## 🚀 Running Locally
+
+### Prerequisites
+- **Node.js** `>= 20.0.0`
+
+### 1. Install & Build Shared Package
 
 ```bash
 npm install
 npm run build:shared
 ```
 
-Run server and client in separate terminals:
+### 2. Run Frontend Only (Offline Solo Mode)
+
+You can play immediately without starting the backend—Solo Mode and `localStorage` saving work out of the box:
 
 ```bash
-npm run dev:server   # starts Colyseus + HTTP API on http://localhost:2567
-npm run dev:client   # starts Vite dev server on http://localhost:5173
+npm run dev:client
 ```
 
-Open up to 4 browser tabs at `http://localhost:5173`, create a room in tab 1, copy the 6-character room code, join from the other tabs, mark all players ready, and start the match!
+Open **http://localhost:5173** and click **Play Solo (vs 3 Bots)**.
 
-## Testing & Verification
+### 3. Run Full Multiplayer (Server + Client)
+
+Open **two terminals** at the repository root:
+
+**Terminal 1 — Backend (`http://localhost:2567`):**
+```bash
+npm run dev:server
+```
+
+**Terminal 2 — Frontend (`http://localhost:5173`):**
+```bash
+npm run dev:client
+```
+
+Open up to 4 browser tabs at **http://localhost:5173**, create a room in tab 1, share the 6-character code, ready up, and start!
+
+---
+
+## 🧪 Testing, Build & Docker
 
 ```bash
-npm test             # runs shared build + server unit & 4-player integration tests
-npm run typecheck    # runs strict TypeScript typecheck on server and client
-npm run build        # full production build (shared, server, client)
+npm run typecheck    # Typechecks @los/shared, @los/server, and @los/client
+npm test             # Runs server unit & 4-player/solo integration tests
+npm run build        # Full production build (shared, server, client)
 ```
 
-## Docker Deployment
+### Docker (Backend + PostgreSQL)
 
 ```bash
 cp .env.example .env
