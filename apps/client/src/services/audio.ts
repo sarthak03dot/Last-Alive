@@ -5,7 +5,9 @@ class SoundEngine {
   private ctx: AudioContext | null = null;
   private masterBus: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
-  private musicInterval: number | null = null;
+  private bgmAudio: HTMLAudioElement | null = null;
+  private bgmRequested = false;
+  private settingsUnsub: (() => void) | null = null;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -53,6 +55,10 @@ class SoundEngine {
 
   unlock(): void {
     this.ensureContext();
+    if (this.bgmRequested && this.bgmAudio && this.bgmAudio.paused) {
+      this.syncBgmVolume(true);
+      void this.bgmAudio.play().catch(() => undefined);
+    }
   }
 
   private getVolume(kind: 'sfx' | 'music'): number {
@@ -383,41 +389,59 @@ class SoundEngine {
     });
   }
 
+  private syncBgmVolume(fadeIn = false): void {
+    if (!this.bgmAudio) return;
+    const target = Math.max(0, Math.min(1, this.getVolume('music')));
+    this.bgmAudio.muted = target <= 0.001;
+    if (!fadeIn || target <= 0.001) {
+      this.bgmAudio.volume = target;
+      return;
+    }
+    this.bgmAudio.volume = 0;
+    const start = performance.now();
+    const duration = 800;
+    const step = () => {
+      if (!this.bgmAudio || !this.bgmRequested) return;
+      const t = Math.min(1, (performance.now() - start) / duration);
+      const currentTarget = Math.max(0, Math.min(1, this.getVolume('music')));
+      this.bgmAudio.volume = currentTarget * t;
+      if (t < 1) {
+        window.requestAnimationFrame(step);
+      }
+    };
+    window.requestAnimationFrame(step);
+  }
+
   startAmbientMusic(): void {
-    if (this.musicInterval !== null) return;
-    const notes = [196, 246.94, 293.66, 220];
-    let step = 0;
-    this.musicInterval = window.setInterval(() => {
-      const vol = this.getVolume('music') * 0.05;
-      if (vol <= 0.001) return;
-      const ctx = this.ctx;
-      const out = this.masterBus ?? ctx?.destination;
-      if (!ctx || !out || ctx.state !== 'running') return;
+    this.bgmRequested = true;
+    if (typeof window === 'undefined') return;
 
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(600, now);
+    if (!this.bgmAudio) {
+      const audio = new Audio('/audio/bgm.mp3');
+      audio.loop = true;
+      audio.preload = 'auto';
+      this.bgmAudio = audio;
+    }
 
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(notes[step % notes.length], now);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(vol, now + 0.25);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.55);
+    if (!this.settingsUnsub) {
+      this.settingsUnsub = useGameStore.subscribe(() => {
+        this.syncBgmVolume(false);
+      });
+    }
 
-      osc.connect(filter).connect(gain).connect(out);
-      osc.start(now);
-      osc.stop(now + 1.6);
-      step += 1;
-    }, 1800);
+    if (this.bgmAudio.paused) {
+      this.syncBgmVolume(true);
+      void this.bgmAudio.play().catch(() => undefined);
+    } else {
+      this.syncBgmVolume(false);
+    }
   }
 
   stopAmbientMusic(): void {
-    if (this.musicInterval !== null) {
-      window.clearInterval(this.musicInterval);
-      this.musicInterval = null;
+    this.bgmRequested = false;
+    if (this.bgmAudio) {
+      this.bgmAudio.pause();
+      this.bgmAudio.currentTime = 0;
     }
   }
 }

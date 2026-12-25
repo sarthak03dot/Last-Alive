@@ -64,8 +64,19 @@ export function MainMenu() {
     networkService.isServerReachable(1200).then((ok) => {
       if (active) setServerOnline(ok);
     });
+
+    soundEngine.startAmbientMusic();
+    const unlockOnInteract = () => {
+      soundEngine.unlock();
+      soundEngine.startAmbientMusic();
+    };
+    window.addEventListener('pointerdown', unlockOnInteract, { once: true });
+    window.addEventListener('keydown', unlockOnInteract, { once: true });
+
     return () => {
       active = false;
+      window.removeEventListener('pointerdown', unlockOnInteract);
+      window.removeEventListener('keydown', unlockOnInteract);
     };
   }, []);
 
