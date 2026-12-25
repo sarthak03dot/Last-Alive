@@ -50,6 +50,7 @@ type ModalType = 'settings' | 'howto' | 'profile' | null;
 export function MainMenu() {
   const navigate = useNavigate();
   const profile = useGameStore((s) => s.profile);
+  const customAvatarImage = useGameStore((s) => s.customAvatarImage);
   const updateProfile = useGameStore((s) => s.updateProfile);
   const settings = useGameStore((s) => s.settings);
   const updateSettings = useGameStore((s) => s.updateSettings);
@@ -140,17 +141,21 @@ export function MainMenu() {
             onClick={() => { soundEngine.playClick(); navigate('/profile'); }}
             className="glass-panel flex items-center gap-2.5 rounded-2xl px-3.5 py-2 text-left transition hover:bg-slate-800/80"
           >
-            {profile.username.toLowerCase() === 's3dot' ? (
+            {customAvatarImage ? (
               <img
-                src="/s3dot-face.png"
-                alt="s3dot"
-                className="h-9 w-9 rounded-xl object-cover object-top ring-2 ring-amber-400/70"
+                src={customAvatarImage}
+                alt={profile.username}
+                className="h-9 w-9 rounded-xl object-cover ring-2 ring-amber-400/70"
               />
             ) : (
               <div
-                className="h-8 w-8 rounded-xl ring-2 ring-white/20"
-                style={{ backgroundColor: CHARACTER_COLORS[profile.avatar]?.primary }}
-              />
+                className="flex h-9 w-9 items-center justify-center rounded-xl text-white shadow ring-2 ring-white/25"
+                style={{
+                  background: `linear-gradient(135deg, ${CHARACTER_COLORS[profile.avatar]?.primary}, ${CHARACTER_COLORS[profile.avatar]?.secondary})`,
+                }}
+              >
+                <User className="h-5 w-5" />
+              </div>
             )}
             <div className="hidden sm:block">
               <p className="text-xs font-bold text-white">{profile.username}</p>

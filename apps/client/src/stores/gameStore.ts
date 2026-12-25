@@ -89,6 +89,7 @@ export interface DamageFlash {
 const SETTINGS_KEY = 'los_settings_v1';
 const PROFILE_KEY = 'los_profile_v1';
 const RECENT_MATCHES_KEY = 'los_recent_matches_v1';
+const AVATAR_IMAGE_KEY = 'los_avatar_image_v1';
 
 const DEFAULT_SETTINGS: PlayerSettings = {
   mouseSensitivity: 1.0,
@@ -166,6 +167,14 @@ function loadRecentMatches(): MatchResultPayload[] {
   return [];
 }
 
+function loadAvatarImage(): string | null {
+  try {
+    return localStorage.getItem(AVATAR_IMAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
 interface GameStoreState {
   // Connection & room
   connected: boolean;
@@ -210,6 +219,7 @@ interface GameStoreState {
   settings: PlayerSettings;
   profile: PlayerProfile;
   recentMatches: MatchResultPayload[];
+  customAvatarImage: string | null;
 
   // Actions
   setConnected: (connected: boolean, error?: string | null) => void;
@@ -236,6 +246,7 @@ interface GameStoreState {
   leaveRoomReset: () => void;
   updateSettings: (patch: Partial<PlayerSettings>) => void;
   updateProfile: (patch: Partial<PlayerProfile>) => void;
+  setCustomAvatarImage: (dataUrl: string | null) => void;
   recordMatchIntoProfile: (result: MatchResultPayload) => void;
 }
 
@@ -290,6 +301,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   settings: loadSettings(),
   profile: loadProfile(),
   recentMatches: loadRecentMatches(),
+  customAvatarImage: loadAvatarImage(),
 
   setConnected: (connected, error = null) => set({ connected, connectionError: error }),
   setConnecting: (connecting) => set({ connecting }),
@@ -415,6 +427,19 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({ profile: next });
     try {
       localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  },
+
+  setCustomAvatarImage: (dataUrl) => {
+    set({ customAvatarImage: dataUrl });
+    try {
+      if (dataUrl) {
+        localStorage.setItem(AVATAR_IMAGE_KEY, dataUrl);
+      } else {
+        localStorage.removeItem(AVATAR_IMAGE_KEY);
+      }
     } catch {
       // ignore
     }

@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
-import { ArrowLeft, Check, Play, Trophy, Skull, Clock, Target } from 'lucide-react';
+import { ArrowLeft, Check, Play, Trophy, Skull, Clock, Target, Upload, Trash2, User } from 'lucide-react';
 import type * as THREE from 'three';
 import {
   CHARACTER_COLOR_ORDER,
@@ -45,10 +45,40 @@ export function ProfilePage() {
   const navigate = useNavigate();
   const profile = useGameStore((s) => s.profile);
   const recentMatches = useGameStore((s) => s.recentMatches);
+  const customAvatarImage = useGameStore((s) => s.customAvatarImage);
   const updateProfile = useGameStore((s) => s.updateProfile);
+  const setCustomAvatarImage = useGameStore((s) => s.setCustomAvatarImage);
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [nameInput, setNameInput] = useState(profile.username);
   const [savedNotice, setSavedNotice] = useState(false);
+
+  const handleAvatarUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 256;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL('image/webp', 0.85);
+        setCustomAvatarImage(compressed);
+        soundEngine.playClick();
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
 
   const selectedColor = profile.avatar;
   const selectedMeta = CHARACTER_COLORS[selectedColor] ?? CHARACTER_COLORS.crimson;
@@ -152,12 +182,58 @@ export function ProfilePage() {
 
         {/* Right: Name, Small 3D Character Picker Grid, Stats */}
         <section className="flex flex-col gap-5 lg:col-span-6">
-          {/* Display Name */}
+          {/* Display Name & Avatar Image */}
           <div className="glass-panel rounded-3xl p-5">
             <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Player Name
+              Player Name &amp; Avatar
             </label>
-            <div className="flex gap-2.5">
+            <div className="flex flex-wrap items-center gap-3">
+              {customAvatarImage ? (
+                <img
+                  src={customAvatarImage}
+                  alt={profile.username}
+                  className="h-12 w-12 rounded-2xl object-cover ring-2 ring-amber-400/70"
+                />
+              ) : (
+                <div
+                  className="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow ring-2 ring-white/20"
+                  style={{
+                    background: `linear-gradient(135deg, ${selectedMeta.primary}, ${selectedMeta.secondary})`,
+                  }}
+                >
+                  <User className="h-6 w-6" />
+                </div>
+              )}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarUpload}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
+              >
+                <Upload className="h-3.5 w-3.5 text-sky-400" />
+                Upload Image
+              </button>
+              {customAvatarImage && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setCustomAvatarImage(null);
+                  }}
+                  className="flex items-center gap-1 rounded-xl bg-rose-500/20 px-3 py-2 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/30"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Use Character Avatar
+                </button>
+              )}
+            </div>
+            <div className="mt-3 flex gap-2.5">
               <input
                 value={nameInput}
                 maxLength={18}
