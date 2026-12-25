@@ -41,6 +41,7 @@ export function HUD({ onLeave }: { onLeave: () => void }) {
   const aliveCount = useGameStore((s) => s.aliveCount);
   const matchTimeSec = useGameStore((s) => s.matchTimeSec);
   const latencyMs = useGameStore((s) => s.latencyMs);
+  const offlineMode = useGameStore((s) => s.offlineMode);
   const killFeed = useGameStore((s) => s.killFeed);
   const notifications = useGameStore((s) => s.notifications);
   const hitMarker = useGameStore((s) => s.hitMarker);
@@ -166,8 +167,18 @@ export function HUD({ onLeave }: { onLeave: () => void }) {
             </span>
           </div>
           <div className="glass-panel hidden items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs text-slate-300 sm:flex">
-            <Wifi className={`h-3.5 w-3.5 ${latencyMs < 90 ? 'text-emerald-400' : latencyMs < 180 ? 'text-amber-400' : 'text-rose-400'}`} />
-            <span>{latencyMs}ms</span>
+            <Wifi
+              className={`h-3.5 w-3.5 ${
+                offlineMode
+                  ? 'text-amber-400'
+                  : latencyMs < 90
+                    ? 'text-emerald-400'
+                    : latencyMs < 180
+                      ? 'text-amber-400'
+                      : 'text-rose-400'
+              }`}
+            />
+            <span>{offlineMode ? 'OFFLINE' : `${latencyMs}ms`}</span>
           </div>
           {chaosEvent !== 'none' && (
             <div className="glass-panel rounded-xl px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-purple-300 ring-1 ring-purple-500/40">

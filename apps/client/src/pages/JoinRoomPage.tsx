@@ -57,8 +57,15 @@ export function JoinRoomPage() {
           />
 
           {error && (
-            <div className="rounded-xl bg-rose-500/20 px-3.5 py-2.5 text-xs font-semibold text-rose-300 ring-1 ring-rose-500/40">
-              {error}
+            <div className="space-y-2.5 rounded-xl bg-rose-500/20 px-3.5 py-2.5 text-xs font-semibold text-rose-300 ring-1 ring-rose-500/40">
+              <p>{error}</p>
+              <button
+                type="button"
+                onClick={() => navigate('/solo')}
+                className="w-full rounded-lg bg-emerald-500 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+              >
+                Play Solo Offline (vs 3 Bots)
+              </button>
             </div>
           )}
 

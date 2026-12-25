@@ -88,6 +88,7 @@ export interface DamageFlash {
 
 const SETTINGS_KEY = 'los_settings_v1';
 const PROFILE_KEY = 'los_profile_v1';
+const RECENT_MATCHES_KEY = 'los_recent_matches_v1';
 
 const DEFAULT_SETTINGS: PlayerSettings = {
   mouseSensitivity: 1.0,
@@ -152,10 +153,24 @@ function loadProfile(): PlayerProfile {
   return profile;
 }
 
+function loadRecentMatches(): MatchResultPayload[] {
+  try {
+    const raw = localStorage.getItem(RECENT_MATCHES_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return [];
+}
+
 interface GameStoreState {
   // Connection & room
   connected: boolean;
   connecting: boolean;
+  offlineMode: boolean;
   connectionError: string | null;
   roomCode: string | null;
   sessionId: string | null;
@@ -194,10 +209,12 @@ interface GameStoreState {
   // Persistent user data
   settings: PlayerSettings;
   profile: PlayerProfile;
+  recentMatches: MatchResultPayload[];
 
   // Actions
   setConnected: (connected: boolean, error?: string | null) => void;
   setConnecting: (connecting: boolean) => void;
+  setOfflineMode: (offline: boolean) => void;
   setRoomInfo: (roomCode: string | null, sessionId: string | null) => void;
   setLatencyMs: (ms: number) => void;
   syncRoomState: (patch: Partial<Pick<GameStoreState, 'phase' | 'countdownSec' | 'matchTimeSec' | 'maxMatchDurationSec' | 'aliveCount' | 'hostSessionId' | 'chaosEvent' | 'crownHolderId' | 'airdropSpawned' | 'finalDuel' | 'players' | 'loot' | 'safeZone'>>) => void;
@@ -236,6 +253,7 @@ const DEFAULT_SAFE_ZONE: ClientSafeZoneSnapshot = {
 export const useGameStore = create<GameStoreState>((set, get) => ({
   connected: false,
   connecting: false,
+  offlineMode: false,
   connectionError: null,
   roomCode: null,
   sessionId: null,
@@ -271,9 +289,11 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
   settings: loadSettings(),
   profile: loadProfile(),
+  recentMatches: loadRecentMatches(),
 
   setConnected: (connected, error = null) => set({ connected, connectionError: error }),
   setConnecting: (connecting) => set({ connecting }),
+  setOfflineMode: (offlineMode) => set({ offlineMode }),
   setRoomInfo: (roomCode, sessionId) => set({ roomCode, sessionId }),
   setLatencyMs: (latencyMs) => set({ latencyMs }),
   addScreenShake: (amount) =>
@@ -356,6 +376,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({
       connected: false,
       connecting: false,
+      offlineMode: false,
       roomCode: null,
       sessionId: null,
       phase: 'lobby',
@@ -418,9 +439,11 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       xp: totalXp,
       level: newLevel,
     };
-    set({ profile: next });
+    const nextRecent = [result, ...get().recentMatches].slice(0, 15);
+    set({ profile: next, recentMatches: nextRecent });
     try {
       localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+      localStorage.setItem(RECENT_MATCHES_KEY, JSON.stringify(nextRecent));
     } catch {
       // ignore
     }

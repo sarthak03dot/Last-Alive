@@ -44,6 +44,7 @@ function MiniCharacterPreview({ color }: { color: PlayerColorId }) {
 export function ProfilePage() {
   const navigate = useNavigate();
   const profile = useGameStore((s) => s.profile);
+  const recentMatches = useGameStore((s) => s.recentMatches);
   const updateProfile = useGameStore((s) => s.updateProfile);
 
   const [nameInput, setNameInput] = useState(profile.username);
@@ -265,6 +266,48 @@ export function ProfilePage() {
               <p className="text-[10px] uppercase text-slate-400">Avg Time</p>
             </div>
           </div>
+
+          {/* Local Match History (saved in localStorage) */}
+          {recentMatches.length > 0 && (
+            <div className="glass-panel rounded-3xl p-5">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Recent Matches (Saved Locally)
+              </p>
+              <div className="space-y-2">
+                {recentMatches.slice(0, 5).map((m, idx) => {
+                  const me = m.rankings.find((r) => r.userId === profile.id);
+                  const won = !m.isDraw && me && m.winnerId === me.sessionId;
+                  return (
+                    <div
+                      key={`${m.roomCode}_${idx}`}
+                      className="flex items-center justify-between rounded-xl bg-slate-900/70 px-3.5 py-2 text-xs"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
+                            won
+                              ? 'bg-amber-400/20 text-amber-300'
+                              : m.isDraw
+                                ? 'bg-sky-400/20 text-sky-300'
+                                : 'bg-rose-500/20 text-rose-300'
+                          }`}
+                        >
+                          {won ? 'WIN' : m.isDraw ? 'DRAW' : `#${me?.finalPosition ?? '-'}`}
+                        </span>
+                        <span className="font-semibold text-slate-200">
+                          {m.roomCode === 'SOLO-AI' ? 'Offline Solo' : `Room ${m.roomCode}`}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3 text-slate-400">
+                        <span>{me?.kills ?? 0} K</span>
+                        <span>{Math.round(m.durationSec)}s</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </section>
       </main>
     </div>

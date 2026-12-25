@@ -48,12 +48,18 @@ export function CreateRoomPage({ solo = false }: { solo?: boolean }) {
             <AlertCircle className="mx-auto h-10 w-10 text-rose-400" />
             <h2 className="font-display mt-4 text-2xl font-bold">Connection Failed</h2>
             <p className="mt-2 text-sm text-rose-300">{error}</p>
-            <div className="mt-6 flex justify-center gap-3">
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
               <button
                 onClick={() => navigate('/')}
                 className="flex items-center gap-1.5 rounded-xl bg-slate-800 px-4 py-2.5 text-sm font-semibold hover:bg-slate-700"
               >
                 <ArrowLeft className="h-4 w-4" /> Main Menu
+              </button>
+              <button
+                onClick={() => navigate('/solo', { replace: true })}
+                className="rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400"
+              >
+                Play Solo Offline
               </button>
               <button
                 onClick={() => window.location.reload()}

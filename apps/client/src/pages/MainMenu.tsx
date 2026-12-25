@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -22,6 +22,7 @@ import {
   type PlayerColorId,
 } from '@los/shared';
 import { useGameStore } from '../stores/gameStore';
+import { networkService } from '../services/network';
 import { soundEngine } from '../services/audio';
 import { IslandEnvironment } from '../game/environment/IslandEnvironment';
 import { CharacterModel } from '../game/characters/CharacterModel';
@@ -55,6 +56,17 @@ export function MainMenu() {
 
   const [modal, setModal] = useState<ModalType>(null);
   const [nameInput, setNameInput] = useState(profile.username);
+  const [serverOnline, setServerOnline] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    networkService.isServerReachable(1200).then((ok) => {
+      if (active) setServerOnline(ok);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const winRate =
     profile.totalMatches > 0
@@ -95,9 +107,32 @@ export function MainMenu() {
               <h1 className="font-display text-xl font-bold tracking-tight sm:text-2xl">
                 LAST ONE <span className="text-amber-400">STANDING</span>
               </h1>
-              <p className="text-[11px] font-medium uppercase tracking-widest text-slate-300">
-                4-Player Battle Royale
-              </p>
+              <div className="flex items-center gap-2">
+                <p className="text-[11px] font-medium uppercase tracking-widest text-slate-300">
+                  4-Player Battle Royale
+                </p>
+                {serverOnline !== null && (
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      serverOnline
+                        ? 'bg-emerald-500/20 text-emerald-300'
+                        : 'bg-amber-500/20 text-amber-300'
+                    }`}
+                    title={
+                      serverOnline
+                        ? 'Multiplayer server connected'
+                        : 'Server offline — Solo Mode & localStorage save work automatically'
+                    }
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        serverOnline ? 'bg-emerald-400' : 'bg-amber-400'
+                      }`}
+                    />
+                    {serverOnline ? 'Online' : 'Offline Solo Ready'}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 

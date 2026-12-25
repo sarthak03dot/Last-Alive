@@ -19,6 +19,7 @@ import {
   type ClientPlayerSnapshot,
 } from '../stores/gameStore';
 import { soundEngine } from './audio';
+import { offlineEngine } from './offlineEngine';
 
 const WS_URL = import.meta.env.VITE_SERVER_URL || 'ws://localhost:2567';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:2567';
@@ -72,6 +73,19 @@ class NetworkService {
     return this.room;
   }
 
+  async isServerReachable(timeoutMs = 1200): Promise<boolean> {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(`${API_URL}/health`, { signal: controller.signal });
+      return res.ok;
+    } catch {
+      return false;
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
   async createRoom(isSolo = false): Promise<{ roomCode: string }> {
     if (this.createRoomPromise) {
       return this.createRoomPromise;
@@ -84,10 +98,19 @@ class NetworkService {
     store.setConnecting(true);
     store.setLobbyError(null);
     store.setConnected(false, null);
+    store.setOfflineMode(false);
 
     this.createRoomPromise = (async () => {
       try {
         await this.leaveRoom();
+
+        if (isSolo) {
+          const online = await this.isServerReachable(1200);
+          if (!online) {
+            return offlineEngine.startSoloMatch();
+          }
+        }
+
         const { profile } = store;
         const room = await this.getClient().create<RawStateShape>(GAME_CONSTANTS.ROOM_NAME, {
           username: profile.username,
@@ -118,6 +141,9 @@ class NetworkService {
         store.setConnecting(false);
         return { roomCode };
       } catch (err) {
+        if (isSolo) {
+          return offlineEngine.startSoloMatch();
+        }
         const msg = err instanceof Error ? err.message : 'Unable to create room. Is the server running?';
         store.setConnected(false, msg);
         store.setConnecting(false);
@@ -417,31 +443,58 @@ class NetworkService {
   }
 
   sendPlayAgain(): void {
+    if (offlineEngine.isActive()) {
+      offlineEngine.playAgain();
+      return;
+    }
     this.room?.send('match:play_again', {});
   }
 
   sendInput(input: ClientInputMessage): void {
+    if (offlineEngine.isActive()) {
+      offlineEngine.handleInput(input);
+      return;
+    }
     this.room?.send('input', input);
   }
 
   sendShoot(msg: ShootMessage): void {
+    if (offlineEngine.isActive()) {
+      offlineEngine.handleShoot(msg);
+      return;
+    }
     this.room?.send('combat:shoot', msg);
   }
 
   sendReload(): void {
+    if (offlineEngine.isActive()) {
+      offlineEngine.handleReload();
+      return;
+    }
     this.room?.send('combat:reload', {});
   }
 
   sendSwitchWeapon(weaponId: WeaponId): void {
+    if (offlineEngine.isActive()) {
+      offlineEngine.handleSwitchWeapon(weaponId);
+      return;
+    }
     this.room?.send('combat:switch', { weaponId });
   }
 
   sendInteract(lootId?: string): void {
+    if (offlineEngine.isActive()) {
+      offlineEngine.handleInteract(lootId);
+      return;
+    }
     this.room?.send('loot:interact', lootId ? { lootId } : {});
   }
 
   async leaveRoom(): Promise<void> {
     this.stopHeartbeat();
+    if (offlineEngine.isActive()) {
+      offlineEngine.stop();
+    }
     if (this.room) {
       try {
         await this.room.leave(true);
