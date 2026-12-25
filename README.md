@@ -20,6 +20,12 @@
 
 ---
 
+## 📸 In-Game Preview
+
+<img src="./docs/home-screenshot.jpg" alt="Last One Standing Main Menu & Live 3D Island" width="100%" />
+
+---
+
 ## ✨ Features
 
 - **4-Player Online Multiplayer (Colyseus):** Authoritative 30 Hz WebSocket server with unique 6-character room codes, lobby readiness, duplicate-color protection, reconnection tokens, and spectator mode.
