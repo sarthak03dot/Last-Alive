@@ -723,6 +723,7 @@ class OfflineSoloEngine {
         store.pushNotification('You were eliminated! Entering spectator mode.', 'kill');
       } else if (killer?.sessionId === LOCAL_SESSION_ID) {
         const streak = store.incrementKillStreak();
+        soundEngine.playKill(streak);
         const banner =
           streak >= 3
             ? `RAMPAGE! ${streak} KILLS!`

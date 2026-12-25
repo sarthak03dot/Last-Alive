@@ -44,6 +44,7 @@ interface LocalPhysicsRef {
   initialized: boolean;
   lastShotAt: number;
   lastSendAt: number;
+  lastFootstepAt: number;
 }
 
 function RemotePlayer({
@@ -103,6 +104,7 @@ function GameplayController() {
     initialized: false,
     lastShotAt: 0,
     lastSendAt: 0,
+    lastFootstepAt: 0,
   });
 
   const localMeshGroupRef = useRef<THREE.Group>(null);
@@ -306,9 +308,19 @@ function GameplayController() {
           local.y = groundY;
           local.vy = 0;
           local.grounded = true;
+          soundEngine.playLand();
         }
       } else {
         local.y = groundY;
+      }
+
+      const now = performance.now();
+      if (local.grounded && mag > 0.05) {
+        const stepIntervalMs = crouch ? 600 : sprint ? 310 : 450;
+        if (now - local.lastFootstepAt >= stepIntervalMs) {
+          local.lastFootstepAt = now;
+          soundEngine.playFootstep(sprint, crouch);
+        }
       }
 
       // Gentle reconciliation toward authoritative server position
@@ -322,7 +334,6 @@ function GameplayController() {
         local.z = THREE.MathUtils.lerp(local.z, localPlayer.z, 0.1);
       }
 
-      const now = performance.now();
       if (now - local.lastSendAt >= 32) {
         local.seq += 1;
         local.lastSendAt = now;

@@ -367,6 +367,7 @@ class NetworkService {
         store.pushNotification('You were eliminated! Entering spectator mode.', 'kill');
       } else if (kill.killerId === store.sessionId) {
         const streak = store.incrementKillStreak();
+        soundEngine.playKill(streak);
         const banner =
           streak >= 3
             ? `RAMPAGE! ${streak} KILLS!`
