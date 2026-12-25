@@ -1,0 +1,25 @@
+{
+  "name": "last-one-standing",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Last One Standing - 3D Multiplayer Battle Royale Web Game",
+  "workspaces": [
+    "packages/shared",
+    "apps/server",
+    "apps/client"
+  ],
+  "scripts": {
+    "dev": "npm run build:shared && (npm run dev:server & npm run dev:client)",
+    "dev:server": "npm run dev --workspace=@los/server",
+    "dev:client": "npm run dev --workspace=@los/client",
+    "build": "npm run build:shared && npm run build:server && npm run build:client",
+    "build:shared": "npm run build --workspace=@los/shared",
+    "build:server": "npm run build --workspace=@los/server",
+    "build:client": "npm run build --workspace=@los/client",
+    "test": "npm run build:shared && npm run test --workspace=@los/server",
+    "typecheck": "npm run build:shared && npm run typecheck --workspace=@los/server && npm run typecheck --workspace=@los/client"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
